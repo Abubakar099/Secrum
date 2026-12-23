@@ -1,43 +1,97 @@
-<div align="center">
-<img width="1200" height="475" alt="GHBanner" src="https://ai.google.dev/static/site-assets/images/share-ais-513315318.png" />
-</div>
+# Secrum Apothecary
 
-# Run and deploy your AI Studio app
+A skincare e-commerce store built with Next.js 16, Prisma 7, PostgreSQL and Supabase Auth.
 
-This contains everything you need to run your app locally.
+## What you need
 
-View your app in AI Studio: https://ai.studio/apps/ca830a75-2280-4a02-b408-b2a66c6bbc6a
+- [Node.js](https://nodejs.org) 22 LTS (includes npm)
+- [Git](https://git-scm.com)
+- A free [Supabase](https://supabase.com) project (used for login and sign-up, and can also host your database)
 
-## Run Locally
+## 1. Download the project
 
-**Prerequisites:**  Node.js
+```bash
+git clone https://github.com/Abubakar099/Secrum.git
+cd Secrum
+npm install
+```
 
+## 2. Create the `.env` file
 
-1. Install dependencies:
-   `npm install`
-2. Set the `GEMINI_API_KEY` in [.env.local](.env.local) to your Gemini API key
-3. Run the app:
-   `npm run dev`
+Create a file named `.env` in the project's main folder (next to `package.json`):
 
+```env
+# Database (Supabase: "Connect" button > Session pooler)
+# Local PostgreSQL example: postgresql://postgres:YOUR_PASSWORD@localhost:5432/secrum
+DATABASE_URL="postgresql://USER:PASSWORD@HOST:5432/DATABASE"
 
-// "dev": "next dev --port 3000 --hostname 0.0.0.0",
+# Supabase (project settings > API). Required: the app will not load without these.
+NEXT_PUBLIC_SUPABASE_URL="https://your-project.supabase.co"
+NEXT_PUBLIC_SUPABASE_ANON_KEY="your-anon-key"
+NEXT_PUBLIC_DEV_SUPABASE_REDIRECT_URL="http://localhost:3000/auth/callback"
 
+NEXT_PUBLIC_APP_URL="http://localhost:3000"
 
-@supabase/ssr is the updated, official helper library built by Supabase. It replaces the older, deprecated framework-specific packages like @supabase/auth-helpers-nextjs.
-npm install prisma @prisma/client
-npm install react-hook-form @hookform/resolvers
+# Any long random text
+JWT_SECRET="change-this-to-a-long-random-string"
 
+# Admin account created by the seed step
+ADMIN_EMAIL="admin@secrum.local"
+ADMIN_PASSWORD="choose-a-strong-password"
 
+# Optional: order emails
+RESEND_API_KEY=""
 
-url      = env("DATABASE_URL")
+# Optional: JazzCash payments
+JAZZ_CASH_MERCHANT_ID=""
+JAZZ_CASH_API_KEY=""
+JAZZ_CASH_API_SECRET=""
+```
 
+Never upload `.env` to GitHub.
 
-npx prisma db push 
-npm install @prisma/adapter-pg pg
-  npm audit fix --force
-   npm install -D @types/pg
-   npx prisma generate
-   npx prisma dbpush 
-   npx prisma migrate reset
-   npx prisma migrate dev --name init
-npx prisma studio
+In Supabase, add `http://localhost:3000/auth/callback` under Authentication > URL Configuration > Redirect URLs.
+
+## 3. Set up the database
+
+```bash
+npm run db:push          # create the tables
+npm run db:generate      # create the Prisma client
+npx tsx prisma/seed.ts   # add the admin user and 3 sample products
+```
+
+## 4. Run it
+
+```bash
+npm run dev
+```
+
+Open http://localhost:3000
+
+## Useful commands
+
+| Command | What it does |
+| --- | --- |
+| `npm run dev` | Start the development server |
+| `npm run build` | Build for production |
+| `npm start` | Run the production build |
+| `npm run db:studio` | View and edit the database in the browser |
+
+## Common problems
+
+| Problem | Fix |
+| --- | --- |
+| `Cannot find module '.prisma/client/default'` | Run `npm run db:generate`, then restart the server |
+| `no exported member 'PrismaClient'` | Run `npm run db:generate` before seeding |
+| Error mentioning Supabase URL or key | Check the two Supabase values in `.env` |
+| Cannot connect to the database | Check `DATABASE_URL` and that PostgreSQL is running |
+| Port 3000 is busy | Run `npm run dev -- -p 3001` |
+
+## Known limitations
+
+- Login pages use Supabase Auth, but the order APIs expect a different login cookie (`auth-token`). Placing an order from the website can fail with `Unauthorized`.
+- The home and shop pages show built-in sample data from `lib/data`, not the database products.
+
+## More docs
+
+See `SETUP.md` and `API_QUICK_REFERENCE.md`.
